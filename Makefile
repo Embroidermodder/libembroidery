@@ -163,6 +163,9 @@ $(BUILD_DIR)/%.c.o: %.c
 	mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -fPIC -c $< -o $@
 
+parser:
+	gcc svg-parser.c -o parser
+
 install:
 	mv $(BUILD_DIR)/$(TEST_EXEC) /usr/bin
 	mv $(BUILD_DIR)/$(LIBRARY) /usr/bin/x86_64-linux-gnu

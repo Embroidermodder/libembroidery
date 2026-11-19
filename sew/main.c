@@ -50,7 +50,7 @@ void usage(void)
 	formatList = embFormatList_create();
 	if (!formatList) {
 		embLog_error(
-			"libembroidery-convert-main.c usage(), cannot allocate memory for formatList\n");
+			"sew.c usage(), cannot allocate memory for formatList\n");
 		return;
 	}
 	curFormat = formatList;
@@ -81,6 +81,56 @@ void usage(void)
 	printf("\n");
 }
 
+/**
+ * The default behaviour when passing a single file with no arguments in sew is to
+ * convert it to an SVG called "output.svg". If the file is already an SVG, this
+ * normalizes it into our canonical SVG style.
+ */
+int convertToSVG(const char *fname)
+{
+	EmbReaderWriter *reader = 0, *writer = 0;
+	EmbPattern *p = 0;
+	int successful = 0, i = 0;
+	int formatType;
+	const char *outfile = "output.svg";
+
+	p = embPattern_create();
+	if (!p) {
+		embLog_error(
+			"sew main(), cannot allocate memory for p\n");
+		return 1;
+	}
+
+	successful = embPattern_read(p, argv[1]);
+	if (!successful) {
+		embLog_error(
+			"sew main(), reading file %s was unsuccessful\n",
+			argv[1]);
+		embPattern_free(p);
+		return 1;
+	}
+
+	formatType = embFormat_typeFromName(argv[1]);
+	if (formatType == EMBFORMAT_OBJECTONLY) {
+		formatType = embFormat_typeFromName(outfile);
+		if (formatType == EMBFORMAT_STITCHONLY) {
+			embPattern_movePolylinesToStitchList(p);
+		}
+	}
+
+	successful = embPattern_write(p, argv[i]);
+	if (!successful) {
+		embLog_error(
+			"sew main(), writing file %s was unsuccessful\n",
+			argv[i]);
+		embPattern_free(p);
+		return 1;
+	}
+
+	embPattern_free(p);
+	return 0;
+}
+
 /* TODO: Add capability for converting multiple files of various types to a single format. Currently, we only convert a single file to multiple formats. */
 
 /*! Developers incorporating libembroidery into another project should use the SHORT_WAY of using libembroidery. It uses
@@ -101,15 +151,19 @@ int main(int argc, const char *argv[])
 	int successful = 0, i = 0;
 	int formatType;
 
-	if (argc < 3) {
+	if (argc == 1) {
 		usage();
 		return 0;
+	}
+
+	if (argc == 2) {
+		return convertToSVG(argv[1]);
 	}
 
 	p = embPattern_create();
 	if (!p) {
 		embLog_error(
-			"libembroidery-convert-main.c main(), cannot allocate memory for p\n");
+			"sew main(), cannot allocate memory for p\n");
 		return 1;
 	}
 
@@ -118,7 +172,7 @@ int main(int argc, const char *argv[])
 	successful = embPattern_read(p, argv[1]);
 	if (!successful) {
 		embLog_error(
-			"libembroidery-convert-main.c main(), reading file %s was unsuccessful\n",
+			"sew main(), reading file %s was unsuccessful\n",
 			argv[1]);
 		embPattern_free(p);
 		exit(1);
@@ -138,7 +192,7 @@ int main(int argc, const char *argv[])
 		successful = embPattern_write(p, argv[i]);
 		if (!successful)
 			embLog_error(
-				"libembroidery-convert-main.c main(), writing file %s was unsuccessful\n",
+				"sew main(), writing file %s was unsuccessful\n",
 				argv[i]);
 	}
 
@@ -149,13 +203,13 @@ int main(int argc, const char *argv[])
 	if (!reader) {
 		successful = 0;
 		embLog_error(
-			"libembroidery-convert-main.c main(), unsupported read file type: %s\n",
+			"sew main(), unsupported read file type: %s\n",
 			argv[1]);
 	} else {
 		successful = reader->reader(p, argv[1]);
 		if (!successful)
 			embLog_error(
-				"libembroidery-convert-main.c main(), reading file was unsuccessful: %s\n",
+				"sew main(), reading file was unsuccessful: %s\n",
 				argv[1]);
 	}
 	free(reader);
@@ -178,13 +232,13 @@ int main(int argc, const char *argv[])
 		writer = embReaderWriter_getByFileName(argv[i]);
 		if (!writer) {
 			embLog_error(
-				"libembroidery-convert-main.c main(), unsupported write file type: %s\n",
+				"sew main(), unsupported write file type: %s\n",
 				argv[i]);
 		} else {
 			successful = writer->writer(p, argv[i]);
 			if (!successful)
 				embLog_error(
-					"libembroidery-convert-main.c main(), writing file %s was unsuccessful\n",
+					"sew main(), writing file %s was unsuccessful\n",
 					argv[i]);
 		}
 		free(writer);

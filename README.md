@@ -85,15 +85,11 @@ a set of `lcov` calls that can be called with the `coverage` recipe:
 $ make coverage
 ```
 
-At the time of writing opening the generated webpage shows: 25.4% line and 39.0% function coverage for the library itself.
+At the time of writing opening the generated webpage shows:
+25.4% line and 39.0% function coverage for the library itself.
 
 ## Development
 
-We defer to the linux style guide
-[here](https://www.kernel.org/doc/html/v4.10/process/coding-style.html).
-If you find it too difficult to both contribute your patch and keep within the guide,
-we can adjust it to comply in the PR.
-
-Where our files do not match this style, it is the core developers'
-responsibility to repair this.
+We recommend you start by, building and testing the software.
+Then read the [`CONTRIBUTING.md`](CONTRIBUTING.md) file in this directory.
 

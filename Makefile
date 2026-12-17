@@ -146,7 +146,7 @@ CLI_EXEC := sew
 LIB_OBJECTS := $(LIB_SOURCES:%=$(BUILD_DIR)/%.o)
 TEST_OBJECTS := $(TEST_SOURCES:%=$(BUILD_DIR)/%.o)
 
-.PHONY: all coverage clean
+.PHONY: all coverage clean lint
 
 all: $(BUILD_DIR)/$(LIBRARY) $(BUILD_DIR)/$(TEST_EXEC) $(BUILD_DIR)/$(CLI_EXEC)
 
@@ -183,6 +183,9 @@ coverage:
 
 check: $(BUILD_DIR)/$(TEST_EXEC)
 	./$(BUILD_DIR)/$(TEST_EXEC)
+
+lint:
+	clang-format -style=file:.clang-format *.cpp *.c *.h
 
 clean:
 	rm -fr $(BUILD_DIR) test_libembroidery coverage.info *.gcno *.gcda *.gcov

@@ -101,16 +101,16 @@ int convertToSVG(const char *fname)
 		return 1;
 	}
 
-	successful = embPattern_read(p, argv[1]);
+	successful = embPattern_read(p, fname);
 	if (!successful) {
 		embLog_error(
 			"sew main(), reading file %s was unsuccessful\n",
-			argv[1]);
+			fname);
 		embPattern_free(p);
 		return 1;
 	}
 
-	formatType = embFormat_typeFromName(argv[1]);
+	formatType = embFormat_typeFromName(fname);
 	if (formatType == EMBFORMAT_OBJECTONLY) {
 		formatType = embFormat_typeFromName(outfile);
 		if (formatType == EMBFORMAT_STITCHONLY) {
@@ -118,11 +118,11 @@ int convertToSVG(const char *fname)
 		}
 	}
 
-	successful = embPattern_write(p, argv[i]);
+	successful = embPattern_write(p, fname);
 	if (!successful) {
 		embLog_error(
 			"sew main(), writing file %s was unsuccessful\n",
-			argv[i]);
+			fname);
 		embPattern_free(p);
 		return 1;
 	}

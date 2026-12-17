@@ -185,7 +185,7 @@ check: $(BUILD_DIR)/$(TEST_EXEC)
 	./$(BUILD_DIR)/$(TEST_EXEC)
 
 lint:
-	clang-format -style=file:.clang-format *.cpp *.c *.h
+	clang-format -style=file:.clang-format -i $(LIB_SOURCES)
 
 clean:
 	rm -fr $(BUILD_DIR) test_libembroidery coverage.info *.gcno *.gcda *.gcov
